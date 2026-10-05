@@ -56,6 +56,16 @@ const elements = {
 
   // Toast
   toast: document.getElementById('toast'),
+
+  // Claymorphic Error Dialog Modal
+  dialogBackdrop: document.getElementById('dialog-backdrop'),
+  dialogCard: document.getElementById('dialog-card'),
+  dialogTitle: document.getElementById('dialog-title'),
+  dialogTypeTag: document.getElementById('dialog-type-tag'),
+  dialogMessage: document.getElementById('dialog-message'),
+  dialogIconBadge: document.getElementById('dialog-icon-badge'),
+  btnDialogX: document.getElementById('btn-dialog-x'),
+  btnDialogDismiss: document.getElementById('btn-dialog-dismiss'),
 };
 
 // ==========================================
@@ -257,6 +267,33 @@ function showToast(message) {
   }, 2200);
 }
 
+// ==========================================
+// Claymorphic Error & Alert Dialog Modal
+// ==========================================
+
+function showErrorDialog(title, message, typeTag = 'Cryptographic Error') {
+  if (!elements.dialogBackdrop) return;
+
+  elements.dialogTitle.textContent = title;
+  elements.dialogTypeTag.textContent = typeTag;
+  elements.dialogMessage.textContent = message;
+
+  // Unhide dialog with smooth spring scale
+  elements.dialogBackdrop.classList.remove('hidden');
+  
+  // Focus the dismiss button for instant keyboard accessibility
+  setTimeout(() => {
+    if (elements.btnDialogDismiss) {
+      elements.btnDialogDismiss.focus();
+    }
+  }, 50);
+}
+
+function closeErrorDialog() {
+  if (!elements.dialogBackdrop) return;
+  elements.dialogBackdrop.classList.add('hidden');
+}
+
 function setStatus(message, type = 'idle') {
   elements.statusDisplay.textContent = message;
   if (type === 'error') {
@@ -351,12 +388,15 @@ function updateCounters() {
 }
 
 async function copyToClipboard(text, successMessage = 'Copied to clipboard!') {
-  if (!text) return;
+  if (!text) {
+    showErrorDialog('Nothing to Copy', 'The selected editor is empty. Please enter or generate text before copying.', 'Empty Content');
+    return;
+  }
   try {
     await navigator.clipboard.writeText(text);
     showToast(successMessage);
   } catch (err) {
-    showToast('Failed to copy');
+    showErrorDialog('Clipboard Error', 'Failed to copy text to clipboard. Please select the text and copy manually (Ctrl+C / Cmd+C).', 'System Error');
   }
 }
 
@@ -369,12 +409,20 @@ async function handleEncrypt() {
   const passphrase = elements.secretPassphrase.value;
 
   if (!plainText.trim()) {
-    showToast('Please enter text to encrypt.');
+    showErrorDialog(
+      'Missing Plaintext',
+      'Please enter or paste the confidential text message you wish to encrypt in the Plaintext panel.',
+      'Input Required'
+    );
     elements.plainTextInput.focus();
     return;
   }
   if (!passphrase) {
-    showToast('Please enter a secret passphrase or click Random Key.');
+    showErrorDialog(
+      'Missing Secret Key',
+      'Please enter a secret passphrase or click the "Random Key" button to generate a 24-character high-entropy key before encrypting.',
+      'Key Required'
+    );
     elements.secretPassphrase.focus();
     return;
   }
@@ -400,7 +448,11 @@ async function handleEncrypt() {
     showToast('Encrypted with AES-256-GCM!');
   } catch (err) {
     setStatus('Encryption failed: ' + err.message, 'error');
-    showToast('Encryption failed: ' + err.message);
+    showErrorDialog(
+      'Encryption Failure',
+      'The Web Crypto API encountered an error while encrypting the payload:\n\n' + err.message,
+      'Cryptographic Engine Error'
+    );
   } finally {
     elements.btnEncryptAction.disabled = false;
   }
@@ -411,12 +463,20 @@ async function handleDecrypt() {
   const passphrase = elements.secretPassphrase.value;
 
   if (!cipherInput) {
-    showToast('Please provide an encrypted payload in the right panel.');
+    showErrorDialog(
+      'Missing Ciphertext Payload',
+      'Please provide or paste an encrypted Base64 or HEX payload into the right panel to decrypt.',
+      'Input Required'
+    );
     elements.cipherTextInput.focus();
     return;
   }
   if (!passphrase) {
-    showToast('Please enter the secret passphrase for decryption.');
+    showErrorDialog(
+      'Missing Secret Passphrase',
+      'Please enter the secret passphrase that was used to encrypt this payload.',
+      'Key Required'
+    );
     elements.secretPassphrase.focus();
     return;
   }
@@ -455,7 +515,11 @@ async function handleDecrypt() {
     elements.plainTextInput.value = '';
     updateCounters();
     setStatus('Decryption failed: Incorrect secret key or corrupted ciphertext.', 'error');
-    showToast('Decryption failed: Key mismatch or tampered payload.');
+    showErrorDialog(
+      'Decryption & Authentication Failed',
+      'Unable to decrypt or authenticate the payload.\n\nPossible Causes:\n• The secret passphrase provided is incorrect.\n• The ciphertext payload was modified, corrupted, or truncated.\n• The 128-bit GCM authentication tag failed verification.\n• The payload is formatted in an invalid encoding.',
+      'Authentication Failure'
+    );
   } finally {
     elements.btnDecryptAction.disabled = false;
   }
@@ -484,6 +548,28 @@ function switchCipherFormat(newFmt) {
 // ==========================================
 
 function initEvents() {
+  // Dialog modal event handlers
+  if (elements.btnDialogDismiss) {
+    elements.btnDialogDismiss.addEventListener('click', closeErrorDialog);
+  }
+  if (elements.btnDialogX) {
+    elements.btnDialogX.addEventListener('click', closeErrorDialog);
+  }
+  if (elements.dialogBackdrop) {
+    elements.dialogBackdrop.addEventListener('click', (e) => {
+      if (e.target === elements.dialogBackdrop) {
+        closeErrorDialog();
+      }
+    });
+  }
+
+  // Keyboard shortcut: Escape closes dialog
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && elements.dialogBackdrop && !elements.dialogBackdrop.classList.contains('hidden')) {
+      closeErrorDialog();
+    }
+  });
+
   // Password visibility
   elements.toggleKeyVisibility.addEventListener('click', () => {
     const isPassword = elements.secretPassphrase.type === 'password';
@@ -566,7 +652,11 @@ function initEvents() {
       updateCounters();
       showToast('Pasted ciphertext from clipboard');
     } catch {
-      showToast('Clipboard access denied');
+      showErrorDialog(
+        'Clipboard Permission Denied',
+        'Your browser blocked automatic clipboard reading. Please manually paste your ciphertext payload using Ctrl+V (or Cmd+V) inside the Ciphertext field.',
+        'Browser Permission'
+      );
     }
   });
 

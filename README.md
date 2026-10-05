@@ -108,6 +108,7 @@ Color Code       [#f43f5e Rose]  [#f59e0b Amber]  [#38bdf8 Sky]  [#10b981 Emeral
 
 ### **v2.2.0 — October 5, 2026**
 #### 🚀 Added Features
+- **Claymorphic Error Dialog Modal**: Replaced transient error toasts with an interactive 3D modal dialog box featuring categorized security alerts, root-cause troubleshooting details, tactile acknowledge button, and `Escape`/backdrop dismissal.
 - **3D Claymorphic Redesign**: Complete visual overhaul introducing soft 3D inflated cards, debossed/sunken textareas, and tactile press buttons.
 - **Single-Screen Viewport Fit**: Enforced strict `100vh` zero-scroll page architecture with responsive internal scaling.
 - **Side-by-Side Dual Workspace**: Direct side-by-side Plaintext & Ciphertext layout with dedicated one-click action buttons.
@@ -118,10 +119,11 @@ Color Code       [#f43f5e Rose]  [#f59e0b Amber]  [#38bdf8 Sky]  [#10b981 Emeral
 - **Netlify Automated CI/CD**: Added GitHub Actions workflow (`deploy.yml`) and `netlify.toml` for automatic deploys on commit.
 
 #### 🐛 Bugs & Issues Resolved
+- **Enhanced Error Visibility (Toast -> Modal Dialog)**: Converted auto-dismissing toast notifications on errors into persistent modal dialogs with actionable feedback.
 - **Fixed Mode Selector Redundancy**: Removed top global mode toggle that caused confusion in a 2-column simultaneous workspace.
 - **Fixed Viewport Scroll Overflow**: Fixed height calculations on large ciphertext payloads to keep editor containers constrained without breaking the viewport.
 - **Fixed Background Contrast**: Resolved dark, muddy card borders by introducing dual highlight insets and high-contrast typography (`--text-primary: #f8fafc`).
-- **Fixed Corrupt Payload Handling**: Added graceful error trapping with clear toast warnings for invalid passphrases or tampered payload bytes.
+- **Fixed Corrupt Payload Handling**: Added graceful error trapping with clear dialog explanations for invalid passphrases or tampered payload bytes.
 
 ---
 
