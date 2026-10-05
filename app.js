@@ -13,15 +13,10 @@ const CRYPTO_CONFIG = {
 };
 
 // State
-let currentMode = 'encrypt'; // 'encrypt' | 'decrypt'
 let currentFormat = 'base64'; // 'base64' | 'hex'
 
 // DOM Elements Cache
 const elements = {
-  // Mode Switchers
-  modeEncrypt: document.getElementById('mode-encrypt'),
-  modeDecrypt: document.getElementById('mode-decrypt'),
-
   // Password & Strength
   secretPassphrase: document.getElementById('secret-passphrase'),
   toggleKeyVisibility: document.getElementById('toggle-key-visibility'),
@@ -489,21 +484,6 @@ function switchCipherFormat(newFmt) {
 // ==========================================
 
 function initEvents() {
-  // Mode switchers
-  elements.modeEncrypt.addEventListener('click', () => {
-    currentMode = 'encrypt';
-    elements.modeEncrypt.classList.add('active');
-    elements.modeDecrypt.classList.remove('active');
-    setStatus('Mode: Encrypt • Ready', 'idle');
-  });
-
-  elements.modeDecrypt.addEventListener('click', () => {
-    currentMode = 'decrypt';
-    elements.modeDecrypt.classList.add('active');
-    elements.modeEncrypt.classList.remove('active');
-    setStatus('Mode: Decrypt • Ready', 'idle');
-  });
-
   // Password visibility
   elements.toggleKeyVisibility.addEventListener('click', () => {
     const isPassword = elements.secretPassphrase.type === 'password';
