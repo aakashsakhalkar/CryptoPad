@@ -1,0 +1,9 @@
+# Node / Netlify
+node_modules/
+.netlify/
+.cache/
+
+# OS / System
+.DS_Store
+Thumbs.db
+*.log
